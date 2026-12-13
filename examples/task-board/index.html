@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIC task board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1115'/%3E%3Cpath d='M8 16h16' stroke='%2333d17a' stroke-width='3'/%3E%3Cpath d='M11 11h10M11 21h10' stroke='%237aa2ff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --bg:#0f1115; --card:#171a21; --ink:#e9ecf2; --dim:#98a0b3; --line:#252a34; --open:#33d17a; --done:#7a8397; --accent:#7aa2ff; --warn:#f0b86e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, 'Segoe UI', 'Microsoft YaHei UI', sans-serif; }
+  header { padding:28px 24px 12px; max-width:1100px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .note { color:var(--dim); font-size:12.5px; margin-top:8px; max-width:78ch; }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size:12.5px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:18px 0 6px; }
+  button { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
+  main { max-width:1100px; margin:0 auto; padding:0 24px 60px; }
+  .task { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--done); border-radius:12px; padding:14px 16px; margin:10px 0; }
+  .task.open { border-left-color: var(--open); }
+  .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .id { font-weight:600; }
+  .status { font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
+  .task.open .status { color:var(--open); border-color:var(--open); }
+  .amounts { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-top:10px; }
+  .amounts .col { border:1px solid var(--line); border-radius:9px; padding:8px 11px; }
+  .amounts .lbl { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .amounts .val { font-size:16px; margin-top:2px; }
+  .amounts .info { font-size:11px; margin-left:6px; cursor:help; }
+  .amounts .warn { color:var(--warn); font-weight:700; margin-left:6px; cursor:help; }
+  .unavailable { color:var(--warn); border-bottom:1px dotted var(--warn); cursor:help; font-size:14px; }
+  .meta { color:var(--dim); font-size:12.5px; margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:2px 16px; }
+  a { color:var(--accent); text-decoration:none; }
+  .err { background:#3a1d1d; border:1px solid #7a2b2b; color:#ffb4b4; padding:12px 14px; border-radius:10px; margin:12px 0; }
+  .err button { margin-left:10px; }
+  .muted { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SIC task board</h1>
+  <div class="sub">
+    Read-only view of <code id="addr">…</code> on Base mainnet ·
+    <span id="ver" class="mono">…</span> ·
+    <a id="scan" href="#" target="_blank" rel="noreferrer">BaseScan</a> ·
+    <span id="rpc" class="mono"></span>
+    <span id="mode" class="mono"></span>
+    <div id="logs" class="mono" style="margin-top:4px">logs: not scanned yet</div>
+  </div>
+  <div class="note">
+    No wallet, no keys, no backend. Two different numbers per task, on purpose:
+    <b>nominal (posted)</b> is the amount the task was created with, recovered from
+    its <span class="mono">TaskPosted</span> event with <span class="mono">eth_getLogs</span>
+    (public RPCs cap the block range, so the scan reports exactly which blocks it covered);
+    <b>settleable now</b> is <span class="mono">getTask().amount</span>, the USDC still
+    locked for that task — v0.3 zeroes it once the task settles. A posted amount that
+    could not be recovered reads <span class="mono">unavailable</span> with the reason in
+    its tooltip; nothing is guessed.
+  </div>
+  <div class="bar" id="filters"></div>
+</header>
+<main>
+  <div id="err"></div>
+  <div id="list" class="muted">Loading tasks…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+<script src="./nominal.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
