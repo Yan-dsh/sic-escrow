@@ -27,6 +27,25 @@ const ABI = [
   'function getTask(uint256 taskId) view returns (tuple(address poster, address worker, uint256 amount, uint64 deadline, uint64 postedAt, uint64 submittedAt, uint16 feeBpsSnapshot, uint8 status, bytes32 specHash, bytes32 resultHash, bytes32 disputeReasonHash))',
 ];
 
+/**
+ * Selector self-test. A board that decodes with a wrong selector does not crash
+ * - it prints plausible, wrong numbers (a wrong getTask selector can still
+ * return a word-aligned blob). These two selectors are the contract's own,
+ * computed independently with ethers.id at load: if the human-readable ABI
+ * below ever stops producing them, refuse to render rather than show numbers.
+ */
+const EXPECTED_SELECTORS = {
+  "nextTaskId()": "0xfdc3d8d7",
+  "getTask(uint256)": "0x1d65e77e",
+};
+function assertSelectors(ethersLib) {
+  for (const [signature, expected] of Object.entries(EXPECTED_SELECTORS)) {
+    const actual = ethersLib.id(signature).slice(0, 10);
+    if (actual !== expected) {
+      throw new Error('ABI self-test failed: ' + signature + ' hashes to ' + actual + ', expected ' + expected);
+    }
+  }
+}
 const STATUS = ['None', 'Open', 'Assigned', 'Submitted', 'Disputed', 'Accepted', 'Refunded', 'Resolved', 'Cancelled'];
 const OPEN_STATUSES = new Set(['Open', 'Assigned', 'Submitted']);
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
@@ -338,6 +357,7 @@ function describeScan() {
 }
 
 async function boot() {
+  assertSelectors(ethers);
   el('addr').textContent = CONTRACT;
   el('scan').href = 'https://basescan.org/address/' + CONTRACT;
   el('ver').textContent = state.version || '…';
